@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Victory Titans Pro Edition</title>
+<style>
+:root{
+--gold:#f4b93e;--gold2:#d99a1f;--navy:#0b1330;--navy2:#0a1128;--bg:#050b19;--card:rgba(255,255,255,.07);
+--white:#f4f6fb;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif}
+body{background:
+  radial-gradient(circle at 20% -10%, rgba(244,185,62,.12), transparent 45%),
+  linear-gradient(rgba(3,7,18,.94),rgba(3,7,18,.94)),
+  url('https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=1600&auto=format&fit=crop');
+  background-size:cover;color:#fff;min-height:100vh;padding:20px}
+.header{text-align:center;margin-bottom:20px}
+.header h1{font-size:3rem;color:var(--gold);letter-spacing:2px;text-shadow:0 0 25px rgba(244,185,62,.35)}
+.header p{color:#b8c0d4;letter-spacing:1px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
+.stat{background:var(--card);padding:15px;border-radius:16px;text-align:center;border:1px solid rgba(244,185,62,.15)}
+.stat h2{color:var(--gold)}
+.main{display:grid;grid-template-columns:340px 1fr 380px;gap:20px}
+.panel{background:var(--card);backdrop-filter:blur(10px);border-radius:20px;padding:20px;border:1px solid rgba(255,255,255,.06)}
+.panel h2{margin-bottom:8px}
+input,select{width:100%;padding:12px;margin-top:6px;background:#111827;border:1px solid #334155;color:#fff;border-radius:10px}
+label{display:block;margin:10px 0;font-size:.9rem;color:#cbd5e1}
+button{background:linear-gradient(90deg,var(--gold2),var(--gold));border:none;padding:12px;border-radius:12px;font-weight:bold;cursor:pointer;width:100%;color:#1a1200}
+#message{margin-top:10px;min-height:1.2em;font-weight:600}
+
+.jersey-wrap{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:700px}
+.viewing-tag{color:var(--gold);font-size:.85rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;min-height:1em}
+.jersey-scene{perspective:1600px}
+.jersey{width:280px;height:430px;position:relative;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.4,.2,.2,1);
+  filter:drop-shadow(0 25px 35px rgba(0,0,0,.55))}
+.jersey.flip{transform:rotateY(180deg)}
+.side{position:absolute;inset:0;backface-visibility:hidden}
+.back{transform:rotateY(180deg)}
+.side svg{width:100%;height:100%;overflow:visible}
+.garment-outline{fill:none;stroke:var(--gold);stroke-width:2.5}
+.size-pill{position:absolute;bottom:0;right:-4px;background:var(--gold);color:#1a1200;padding:5px 11px;border-radius:20px;font-weight:800;font-size:.78rem;letter-spacing:.5px;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+
+.controls{display:flex;gap:10px;margin-top:20px;width:280px}
+.controls button{padding:10px}
+
+.players{display:grid;gap:12px;max-height:700px;overflow:auto}
+.player-card{background:#0f172a;border:1px solid rgba(251,191,36,.25);padding:12px 14px;border-radius:15px;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.player-card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.player-card.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 8px 20px rgba(244,185,62,.15);background:#151f3f}
+.player-card h3{color:var(--gold);font-size:1rem}
+.player-card p{font-size:.82rem;color:#c8d0e0;margin-top:2px}
+.player-card .num-pill{background:var(--navy);border:1px solid var(--gold);color:var(--gold);font-weight:800;border-radius:10px;padding:6px 10px;min-width:34px;text-align:center}
+.empty-hint{color:#8b95ab;font-size:.85rem;text-align:center;padding:20px 0}
+
+@media(max-width:1100px){.main{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="header">
+<h1>🏐 VICTORY TITANS</h1>
+<p>Palvenkatapuram League · Pro Edition</p>
+</div>
+
+<div class="stats">
+<div class="stat"><h2 id="totalPlayers">0</h2><p>Players</p></div>
+<div class="stat"><h2 id="xlCount">0</h2><p>XL+</p></div>
+<div class="stat"><h2 id="mCount">0</h2><p>M/L</p></div>
+<div class="stat"><h2 id="sCount">0</h2><p>S</p></div>
+</div>
+
+<div class="main">
+<div class="panel">
+<h2>Register Player</h2>
+<form id="playerForm">
+<label>Name<input id="playerName" required></label>
+<label>Jersey Number<input type="number" id="jerseyNumber" min="1" max="99" required></label>
+<label>Size
+<select id="jerseySize">
+<option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>3XL</option>
+</select></label>
+<label>Team<input id="teamName" value="Victory Titans"></label>
+<button type="submit">Register Player</button>
+</form>
+<p id="message"></p>
+</div>
+
+<div class="panel jersey-wrap">
+<div class="viewing-tag" id="viewingTag">Live preview</div>
+<div class="jersey-scene">
+<div id="jersey" class="jersey">
+
+<div class="side front">
+<svg viewBox="0 0 300 460" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<clipPath id="jerseyClipF"><path d="M132,18 L58,42 Q40,75 74,112 L68,214 L232,214 L226,112 Q260,75 242,42 L168,18 L150,52 Z"/></clipPath>
+<clipPath id="shortsClipF"><path d="M72,224 L228,224 L222,388 L168,388 L160,412 L140,412 L132,388 L78,388 Z"/></clipPath>
+<linearGradient id="stripeGradF" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#0a1128"/>
+<stop offset="38%" stop-color="#0a1128"/>
+<stop offset="41%" stop-color="#d99a1f"/>
+<stop offset="47%" stop-color="#f4b93e"/>
+<stop offset="50%" stop-color="#ffffff"/>
+<stop offset="53%" stop-color="#ffffff"/>
+<stop offset="56%" stop-color="#0a1128"/>
+<stop offset="100%" stop-color="#0a1128"/>
+</linearGradient>
+</defs>
+
+<path d="M132,18 L58,42 Q40,75 74,112 L68,214 L232,214 L226,112 Q260,75 242,42 L168,18 L150,52 Z" fill="#0a1128" stroke="#f4b93e" stroke-width="3"/>
+<rect x="-100" y="-100" width="600" height="600" fill="url(#stripeGradF)" clip-path="url(#jerseyClipF)"/>
+
+<path d="M72,224 L228,224 L222,388 L168,388 L160,412 L140,412 L132,388 L78,388 Z" fill="#0a1128" stroke="#f4b93e" stroke-width="3"/>
+<rect x="-100" y="-100" width="600" height="600" fill="url(#stripeGradF)" clip-path="url(#shortsClipF)"/>
+
+<circle cx="150" cy="72" r="26" fill="#131d45" stroke="#f4b93e" stroke-width="2.5"/>
+<text x="150" y="80" text-anchor="middle" font-size="18" font-weight="900" fill="#f4b93e" font-family="Arial Black, sans-serif">VT</text>
+<text x="150" y="106" text-anchor="middle" font-size="7.5" letter-spacing="2" font-weight="700" fill="#f4b93e">VICTORY TITANS</text>
+
+<text id="frontNum" x="150" y="185" text-anchor="middle" font-size="72" font-weight="900" fill="#f4f6fb" font-family="Arial Black, sans-serif">07</text>
+
+<text id="frontShortNum" x="120" y="315" text-anchor="middle" font-size="26" font-weight="900" fill="#f4f6fb" font-family="Arial Black, sans-serif">07</text>
+<text x="182" y="315" text-anchor="middle" font-size="14" font-weight="900" fill="#f4b93e">VT</text>
+</svg>
+<div class="size-pill" id="sizeView">XL</div>
+</div>
+
+<div class="side back">
+<svg viewBox="0 0 300 460" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<clipPath id="jerseyClipB"><path d="M132,18 L58,42 Q40,75 74,112 L68,214 L232,214 L226,112 Q260,75 242,42 L168,18 L150,52 Z"/></clipPath>
+<clipPath id="shortsClipB"><path d="M72,224 L228,224 L222,388 L168,388 L160,412 L140,412 L132,388 L78,388 Z"/></clipPath>
+<linearGradient id="stripeGradB" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#0a1128"/>
+<stop offset="38%" stop-color="#0a1128"/>
+<stop offset="41%" stop-color="#d99a1f"/>
+<stop offset="47%" stop-color="#f4b93e"/>
+<stop offset="50%" stop-color="#ffffff"/>
+<stop offset="53%" stop-color="#ffffff"/>
+<stop offset="56%" stop-color="#0a1128"/>
+<stop offset="100%" stop-color="#0a1128"/>
+</linearGradient>
+</defs>
+
+<path d="M132,18 L58,42 Q40,75 74,112 L68,214 L232,214 L226,112 Q260,75 242,42 L168,18 L150,52 Z" fill="#0a1128" stroke="#f4b93e" stroke-width="3"/>
+<rect x="-100" y="-100" width="600" height="600" fill="url(#stripeGradB)" clip-path="url(#jerseyClipB)"/>
+
+<path d="M72,224 L228,224 L222,388 L168,388 L160,412 L140,412 L132,388 L78,388 Z" fill="#0a1128" stroke="#f4b93e" stroke-width="3"/>
+<rect x="-100" y="-100" width="600" height="600" fill="url(#stripeGradB)" clip-path="url(#shortsClipB)"/>
+
+<text id="backName" x="150" y="72" text-anchor="middle" font-size="16" letter-spacing="2" font-weight="800" fill="#f4f6fb">PLAYER</text>
+<text x="150" y="98" text-anchor="middle" font-size="7.5" letter-spacing="2" font-weight="700" fill="#f4b93e">VICTORY TITANS</text>
+
+<text id="backNum" x="150" y="192" text-anchor="middle" font-size="72" font-weight="900" fill="#f4f6fb" font-family="Arial Black, sans-serif">07</text>
+
+<text id="backShortNum" x="120" y="315" text-anchor="middle" font-size="26" font-weight="900" fill="#f4f6fb" font-family="Arial Black, sans-serif">07</text>
+<text x="182" y="315" text-anchor="middle" font-size="14" font-weight="900" fill="#f4b93e">VT</text>
+</svg>
+<div class="size-pill" id="sizeView2">XL</div>
+</div>
+
+</div>
+</div>
+<div class="controls">
+<button type="button" onclick="flipJersey()">Flip</button>
+<button type="button" onclick="toggleRotate()">Rotate</button>
+</div>
+</div>
+
+<div class="panel">
+<h2>Players Gallery</h2>
+<p style="color:#8b95ab;font-size:.8rem;margin-bottom:10px">Tap a player to load their full jersey into the 3D view</p>
+<div id="players" class="players"></div>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://ypahvfwweqstitqrpwvm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_8NO3IsKKGiqCJGj205cjyg_bwxj3kVD";
+
+const nameEl=document.getElementById('playerName');
+const numEl=document.getElementById('jerseyNumber');
+const sizeEl=document.getElementById('jerseySize');
+const teamEl=document.getElementById('teamName');
+const viewingTag=document.getElementById('viewingTag');
+
+let selectedId=null;
+let livePreview=true;
+
+function renderJersey({name,number,size}){
+const num=number||'07';
+document.getElementById('backName').textContent=(name||'PLAYER').toUpperCase();
+document.getElementById('frontNum').textContent=num;
+document.getElementById('backNum').textContent=num;
+document.getElementById('frontShortNum').textContent=num;
+document.getElementById('backShortNum').textContent=num;
+document.getElementById('sizeView').textContent=size||'XL';
+document.getElementById('sizeView2').textContent=size||'XL';
+}
+
+function updatePreview(){
+if(!livePreview) return;
+renderJersey({name:nameEl.value,number:numEl.value,size:sizeEl.value});
+viewingTag.textContent='Live preview';
+}
+nameEl.oninput=updatePreview;
+numEl.oninput=updatePreview;
+sizeEl.onchange=updatePreview;
+
+function viewPlayerJersey(p, cardEl){
+livePreview=false;
+selectedId=p.id;
+renderJersey({name:p.player_name,number:p.jersey_number,size:p.jersey_size});
+viewingTag.textContent='Viewing: '+p.player_name;
+document.querySelectorAll('.player-card').forEach(c=>c.classList.remove('active'));
+if(cardEl) cardEl.classList.add('active');
+}
+
+function flipJersey(){document.getElementById('jersey').classList.toggle('flip');}
+let rotating=false,interval;
+function toggleRotate(){
+const j=document.getElementById('jersey');
+if(!rotating){
+let d=0; rotating=true;
+interval=setInterval(()=>{d+=5;j.style.transform='rotateY('+d+'deg)'},50);
+}else{
+rotating=false; clearInterval(interval); j.style.transform='';
+}
+}
+
+document.getElementById('playerForm').addEventListener('submit',async(e)=>{
+e.preventDefault();
+const data={
+player_name:nameEl.value,
+jersey_number:+numEl.value,
+jersey_size:sizeEl.value,
+team_name:teamEl.value
+};
+try{
+const r=await fetch(`${SUPABASE_URL}/rest/v1/players`,{
+method:'POST',
+headers:{
+'Content-Type':'application/json',
+'apikey':SUPABASE_KEY,
+'Authorization':'Bearer '+SUPABASE_KEY,
+'Prefer':'return=representation'
+},
+body:JSON.stringify(data)
+});
+document.getElementById('message').textContent=r.ok?'✅ Registered':'❌ Failed';
+if(r.ok){
+const created=await r.json();
+await loadPlayers();
+if(Array.isArray(created)&&created[0]){
+livePreview=false;
+const card=document.querySelector(`[data-id="${created[0].id}"]`);
+viewPlayerJersey(created[0],card);
+}
+e.target.reset();
+teamEl.value='Victory Titans';
+}
+}catch(err){document.getElementById('message').textContent='Database Error';}
+});
+
+async function loadPlayers(){
+try{
+const r=await fetch(`${SUPABASE_URL}/rest/v1/players?select=*`,{
+headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}
+});
+const players=await r.json();
+const box=document.getElementById('players');
+box.innerHTML='';
+let xl=0,ml=0,s=0;
+if(!players.length){
+box.innerHTML='<div class="empty-hint">No players registered yet</div>';
+}
+players.forEach(p=>{
+if(['XL','XXL','3XL'].includes(p.jersey_size)) xl++;
+else if(['M','L'].includes(p.jersey_size)) ml++;
+else s++;
+const card=document.createElement('div');
+card.className='player-card';
+card.dataset.id=p.id;
+card.innerHTML=`
+<div>
+<h3>${p.player_name}</h3>
+<p>📏 Size ${p.jersey_size} · ⚡ ${p.team_name}</p>
+</div>
+<div class="num-pill">#${p.jersey_number}</div>`;
+card.addEventListener('click',()=>viewPlayerJersey(p,card));
+if(p.id===selectedId) card.classList.add('active');
+box.appendChild(card);
+});
+document.getElementById('totalPlayers').textContent=players.length;
+document.getElementById('xlCount').textContent=xl;
+document.getElementById('mCount').textContent=ml;
+document.getElementById('sCount').textContent=s;
+}catch(e){}
+}
+loadPlayers();
+</script>
+</body></html>
